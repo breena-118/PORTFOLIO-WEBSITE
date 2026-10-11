@@ -1,10 +1,12 @@
-# Breena — Portfolio Website
+# Breena — a personal portfolio
 
-A complete, responsive portfolio with an editorial layout, scroll reveals, reading progress, a searchable project collection, an About page and a dedicated Contact page. The public content uses confirmed profile facts and three actual public repositories. No resume or portfolio document is distributed.
+A complete, Vercel-ready portfolio for **Breena B J**, built around the supplied pink-shirt portrait and 2026 resume. Includes an editorial home page, About and Contact pages, seven project detail pages, a searchable project collection, the real resume download and a custom 404 page.
+
+The existing dependency-free Node.js stack is preserved. Reusable components generate static HTML; small JavaScript enhancements add a saved light/dark theme, responsive navigation, project filtering and email copying. Core content, links and downloads work without JavaScript. No external fonts, image hosts, analytics or client-side credentials are required.
 
 ## Run locally
 
-Requires Node.js 22 or newer. There are no external runtime dependencies.
+Use Node.js 22 or newer:
 
 ```bash
 npm ci
@@ -12,61 +14,61 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:3000`. For development, run `npm run dev`. The server builds the pages automatically when `dist/` is absent. After editing page content or CSS, run `npm run build` and reload the page.
+Open `http://localhost:3000`. `npm run dev` restarts the server when imported JavaScript changes. After editing content, components or assets, run `npm run build` and reload. The server builds automatically when `dist/` is absent. A custom port is supported with `npm run dev -- --port 4173`.
 
 ```bash
 npm run check
 npm test
 ```
 
-## Personalise the content
-
-- `site.config.js`: name, bio, learning areas, confirmed work email and social links.
-- `content/projects.js`: selected project descriptions, source links and technology tags.
-- `scripts/build.mjs`: page layout and markup.
-- `public/styles.css` and `public/app.js`: responsive appearance and interactions.
-
-A professional photo, resume contents, work email, LinkedIn link and Instagram link were not supplied. The site uses a typographic monogram, omits unknown social links and does not publish the GitHub account email as a work email. Add only confirmed details. The `photo` field is reserved for a future portrait; the current hero uses the monogram.
-
-## API routes
-
-- `GET /api/projects`: selected public repository metadata from GitHub. Results are cached for 15 minutes; verified local project content remains available when GitHub fails or is rate-limited.
-- `GET /api/profile`: confirmed public social links, work email and contact availability. No API keys are returned.
-- `POST /api/contact`: validates message data and sends email through Resend. Returns success only after the provider acknowledges the send request. This is acceptance for delivery, not a claim that the email reached the recipient's inbox.
-
-The contact endpoint checks request origin when supplied, uses a honeypot and applies a bounded per-instance rate limit. A serverless deployment can have multiple instances, so a shared rate-limit service is appropriate if the form receives sustained abuse.
-
-## Activate email contact
-
-Copy `.env.example` to `.env` locally, or add the variables in Vercel's project settings:
-
-| Variable | Purpose |
-| --- | --- |
-| `CONTACT_EMAIL` | The actual work inbox displayed on the site and used for enquiries. |
-| `CONTACT_FROM` | A verified sender address authorised by your Resend account. |
-| `RESEND_API_KEY` | Server-side email-service credential. |
-| `LINKEDIN_URL` | Optional confirmed LinkedIn profile URL. |
-| `INSTAGRAM_URL` | Optional confirmed Instagram profile URL. |
-| `GITHUB_TOKEN` | Optional server-side token to increase GitHub API limits. |
-
-With only a work email configured, the form opens an email draft in the visitor's mail app. With the sender and Resend credential configured too, the form sends through the server endpoint. With no work email, direct profile links remain available and the form does not pretend to send messages. Local `.env` files are ignored by Git.
-
 ## Deploy on Vercel
 
-Import `breena-118/PORTFOLIO-WEBSITE` into your Vercel account and choose `main` as the production branch. The committed `vercel.json` defines installation, build and output settings:
+1. Commit this complete source package to **breena-118/PORTFOLIO-WEBSITE** first if it has not yet been published there. Then choose **Add New → Project** in Vercel and import that repository.
+2. Use branch **main**, root **./**, framework **Other**, install **npm ci**, build **npm run build**, output **dist**. These settings are committed in `vercel.json`.
+3. Click **Deploy**. No environment variables are needed for the website or direct contact links.
+4. After attaching a custom domain, optionally set `SITE_URL` to its full HTTPS origin and redeploy. Otherwise Vercel's production-domain environment variable supplies canonical URLs, an absolute social image URL, sitemap and robots.txt automatically.
 
-- Framework preset: Other
-- Install: `npm ci`
-- Build: `npm run build`
-- Output: `dist`
-- Server endpoints: `api/*.js`
+Alternatively, deploy directly from the extracted source directory without GitHub:
 
-Add the contact variables when available, then deploy. The website can be deployed without them; profile contact links still work. No Vercel token, account linkage or deployment URL is assumed by this project.
+```bash
+npm ci
+npm run build
+npx vercel --prod
+```
 
-## Verified content sources
+Sign in when the Vercel CLI requests it, select your account and follow the project setup prompts. The committed configuration supplies the build settings.
 
-- T-Rex Runner: `breena-118/Trex-Game`, `sketch.js`
-- Treasure Collector: `breena-118/Collecting-Treasure-Game`, `sketch.js`
-- Hello App: `breena-118/hello-app`, `HelloApp.java` and `README.md`
+The repository contains no credentials, deployment tokens or assumed live URL. A local build does not publish the website.
 
-The stylised project illustrations are visual representations, not screenshots or claims of hosted live demos.
+## Edit the portfolio
+
+| File or folder | Purpose |
+| --- | --- |
+| `content/portfolio.js` | Profile, contacts, skills, projects, education, community, recognitions and photo captions. |
+| `components/` | Reusable layout, sections, cards, original illustrations and detail templates. |
+| `public/styles.css` | Responsive layout, colour tokens, dark theme and reduced motion. |
+| `public/app.js`, `public/theme.js` | Progressive enhancements and early theme selection. |
+| `public/images/` | Local WebP photos in 480px/960px variants, sharing image and Apple icon. |
+| `public/downloads/Breena-B-J-Resume.pdf` | The actual supplied resume. Replace this file to update the download. |
+| `scripts/build.mjs` | Page generation, metadata and sitemap. |
+| `api/`, `lib/` | Preserved optional serverless APIs. |
+
+Add an item to `allProjects` to generate its card and detail page automatically. `url` and `source` are optional verified repository/implementation links; unknown links are omitted. Project artwork is original SVG, visibly labelled as illustration. No hosted live demo is implied.
+
+To replace the portrait, replace `breena-portrait-480.webp` and `breena-portrait-960.webp`, then update the sharing card. Images have descriptive alt text, explicit dimensions and lazy loading except for the hero.
+
+## Contact and optional APIs
+
+The UI uses a real `mailto:` link to **breenabernad.work@gmail.com**, plus GitHub, Instagram and LinkedIn. There is no contact form or misleading sent-message confirmation. Email copying reports success only after clipboard access succeeds; otherwise it offers a manual fallback.
+
+Preserved APIs:
+
+- `GET /api/projects`: three verified public repositories with cached/local fallback data.
+- `GET /api/profile`: confirmed public contact links, without secrets.
+- `POST /api/contact`: optional Resend delivery. The current UI does not call it; it returns unavailable unless configured.
+
+If adding a form later, configure `CONTACT_EMAIL`, `CONTACT_FROM` and `RESEND_API_KEY` server-side. The sender must be verified with Resend. Provider acceptance is not a guarantee of inbox delivery. Optional `GITHUB_TOKEN` improves API rate limits. See `.env.example`; never commit real secrets.
+
+## Content and checks
+
+`CONTENT_SOURCES.md` records attachments, verified repositories and omissions. Separate certificate files and further source/demo links were not supplied, so no such links were fabricated. `QA.md` records build, route, responsive and interaction checks. Essential content is always visible; reduced-motion preferences disable animation. Navigation supports keyboard use, Escape, clear focus and accurate expanded states.

@@ -10,7 +10,7 @@ try { process.loadEnvFile(); } catch (error) { if (error.code !== 'ENOENT') thro
 const root = resolve(import.meta.dirname, 'dist');
 try { await stat(resolve(root, 'index.html')); } catch { await build(); }
 const api = new Map([['/api/projects', projectHandler], ['/api/profile', profileHandler], ['/api/contact', contactHandler]]);
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.pdf':'application/pdf','.xml':'application/xml; charset=utf-8'};
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -33,5 +33,7 @@ const server = createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { if (!res.headersSent) res.writeHead(500); res.end('Something went wrong.'); }
 });
-const port = Number(process.env.PORT || 3000);
+const portIndex = process.argv.indexOf('--port');
+const port = Number(portIndex >= 0 ? process.argv[portIndex + 1] : process.env.PORT || 3000);
+if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port');
 server.listen(port, '0.0.0.0', () => console.log('Portfolio running at http://localhost:' + server.address().port));
